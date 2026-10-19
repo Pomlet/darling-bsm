@@ -1,7 +1,6 @@
 #include <bsm/libbsm.h>
 #include <bsm/audit_session.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <errno.h>
 #include <unistd.h>
 
@@ -43,20 +42,8 @@ int au_sdev_read_aia(au_sdev_handle_t* ash, int* event, auditinfo_addr_t* aia_p)
 };
 
 au_sdev_handle_t* au_sdev_open(int flags) {
-	au_sdev_handle_t* ash = malloc(sizeof(au_sdev_handle_t));
-	if (ash == NULL) {
-		// not sure if this is the right error code
-		errno = EAGAIN;
-		return NULL;
-	}
-
-	ash->ash_buf = NULL;
-	ash->ash_reclen = 0;
-	ash->ash_bytesread = 0;
-
-	// we're just a stub; we don't actually open an fd, so let's keep our flags there
-	// we'll use it later on to determine whether to be blocking or not
-	ash->ash_fp = (FILE *)flags;
-
-	return ash;
+	// Darling has no audit session device. A fabricated handle makes callers
+	// consume a worker thread forever instead of taking their unavailable path.
+	errno = ENOTSUP;
+	return NULL;
 };
